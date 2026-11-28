@@ -262,7 +262,7 @@ If grafito is useful to you, you can support it with [GitHub Sponsors](https://g
 
 ### Sponsors
 
-Thank you to the people who keep grafito going. Sponsors from $10 a month, or $25 once, are listed here.
+Thank you to the people who keep grafito going. Any amount helps, once or every month.
 
 *No sponsors yet. [Be the first!](https://github.com/sponsors/jorgehsy)*
 
