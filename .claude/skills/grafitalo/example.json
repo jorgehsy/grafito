@@ -1,0 +1,84 @@
+{
+  "version": 3,
+  "appMode": "live",
+  "id": "grafitalo-tienda-online",
+  "startedAt": 1797000000000,
+  "updatedAt": 1797000060000,
+  "model": "claude-sonnet-5-5",
+  "shape": "auto",
+  "speechLang": "es-MX",
+  "summary": "Una compra en la tienda pasa por carrito, stock y pago; la API encola el pedido y un worker lo guarda en PostgreSQL y cobra con Stripe. Lanzamiento en tres fases durante el primer trimestre.",
+  "requests": [
+    {
+      "n": 1, "model": "claude-sonnet-5-5", "promptVersion": 4, "mode": "content",
+      "batch": "El cliente arma su carrito y, antes de pagar, revisamos si hay stock.",
+      "startedAt": 1797000000000, "firstOpMs": null, "voiceFirstMs": null, "totalMs": null,
+      "ops": [
+        { "name": "create_zone", "input": { "id": "compra", "kind": "flow", "title": "Proceso de compra", "direction": "horizontal" } },
+        { "name": "add_step", "input": { "zone": "compra", "id": "carrito", "label": "Arma el carrito", "icon": "🛒" } },
+        { "name": "add_decision", "input": { "zone": "compra", "id": "stock", "question": "¿Hay stock?", "after": "carrito" } },
+        { "name": "update_summary", "input": { "text": "El cliente arma su carrito y se revisa el stock antes de pagar." } }
+      ],
+      "warnings": [], "usage": { "input": 0, "cacheRead": 0, "cacheWrite": 0, "output": 0 }, "costUsd": 0
+    },
+    {
+      "n": 2, "model": "claude-sonnet-5-5", "promptVersion": 4, "mode": "content",
+      "batch": "Si hay stock, paga y le confirmamos el pedido; si no, le avisamos. Lo clave es no cobrar sin stock.",
+      "startedAt": 1797000010000, "firstOpMs": null, "voiceFirstMs": null, "totalMs": null,
+      "ops": [
+        { "name": "add_step", "input": { "zone": "compra", "id": "pago", "label": "Paga el pedido" } },
+        { "name": "add_step", "input": { "zone": "compra", "id": "confirma", "label": "Pedido confirmado", "after": "pago" } },
+        { "name": "add_step", "input": { "zone": "compra", "id": "aviso", "label": "Avisa sin stock" } },
+        { "name": "connect", "input": { "id": "c_stock_si", "from": "stock", "to": "pago", "label": "sí" } },
+        { "name": "connect", "input": { "id": "c_stock_no", "from": "stock", "to": "aviso", "label": "no" } },
+        { "name": "emphasize", "input": { "target": "stock", "style": "circle" } },
+        { "name": "update_summary", "input": { "text": "Una compra pasa por carrito y stock; con stock se paga y se confirma, sin stock se avisa al cliente." } }
+      ],
+      "warnings": [], "usage": { "input": 0, "cacheRead": 0, "cacheWrite": 0, "output": 0 }, "costUsd": 0
+    },
+    {
+      "n": 3, "model": "claude-sonnet-5-5", "promptVersion": 4, "mode": "content",
+      "batch": "Por dentro, el navegador llama a la API, que deja el pedido en una cola; un worker lo guarda en PostgreSQL y cobra con Stripe.",
+      "startedAt": 1797000020000, "firstOpMs": null, "voiceFirstMs": null, "totalMs": null,
+      "ops": [
+        { "name": "create_zone", "input": { "id": "arq", "kind": "system", "title": "Arquitectura", "direction": "horizontal", "place": { "relation": "below", "of": "compra" } } },
+        { "name": "add_component", "input": { "zone": "arq", "id": "web", "label": "Navegador", "type": "client" } },
+        { "name": "add_component", "input": { "zone": "arq", "id": "api", "label": "API de pedidos", "type": "service" } },
+        { "name": "add_component", "input": { "zone": "arq", "id": "cola", "label": "Cola de pedidos", "type": "queue" } },
+        { "name": "add_component", "input": { "zone": "arq", "id": "worker", "label": "Worker", "type": "service" } },
+        { "name": "add_component", "input": { "zone": "arq", "id": "db", "label": "PostgreSQL", "type": "database" } },
+        { "name": "add_component", "input": { "zone": "arq", "id": "stripe", "label": "Stripe", "type": "external" } },
+        { "name": "connect", "input": { "id": "c_web_api", "from": "web", "to": "api", "label": "HTTPS" } },
+        { "name": "connect", "input": { "id": "c_api_cola", "from": "api", "to": "cola", "label": "encola" } },
+        { "name": "connect", "input": { "id": "c_cola_worker", "from": "cola", "to": "worker" } },
+        { "name": "connect", "input": { "id": "c_worker_db", "from": "worker", "to": "db", "label": "guarda" } },
+        { "name": "connect", "input": { "id": "c_worker_stripe", "from": "worker", "to": "stripe", "label": "cobra" } },
+        { "name": "connect", "input": { "id": "c_pago_api", "from": "pago", "to": "api", "style": "dashed" } },
+        { "name": "add_callout", "input": { "id": "n_reintentos", "target": "stripe", "text": "Reintenta si falla" } },
+        { "name": "update_summary", "input": { "text": "Una compra pasa por carrito, stock y pago; la API encola el pedido y un worker lo guarda en PostgreSQL y cobra con Stripe." } }
+      ],
+      "warnings": [], "usage": { "input": 0, "cacheRead": 0, "cacheWrite": 0, "output": 0 }, "costUsd": 0
+    },
+    {
+      "n": 4, "model": "claude-sonnet-5-5", "promptVersion": 4, "mode": "content",
+      "batch": "Lo lanzamos en tres fases: beta cerrada en enero, pagos reales en febrero y apertura en marzo. Todavía no sabemos si la beta dura un mes.",
+      "startedAt": 1797000030000, "firstOpMs": null, "voiceFirstMs": null, "totalMs": null,
+      "ops": [
+        { "name": "create_zone", "input": { "id": "plan", "kind": "timeline", "title": "Lanzamiento", "place": { "relation": "right_of", "of": "compra" } } },
+        { "name": "add_event", "input": { "zone": "plan", "id": "beta", "label": "Beta cerrada", "when": "Enero" } },
+        { "name": "add_event", "input": { "zone": "plan", "id": "pagos", "label": "Pagos reales", "when": "Febrero" } },
+        { "name": "add_event", "input": { "zone": "plan", "id": "apertura", "label": "Apertura pública", "when": "Marzo" } },
+        { "name": "mark_question", "input": { "target": "beta", "text": "¿Dura un mes?" } },
+        { "name": "update_summary", "input": { "text": "Una compra en la tienda pasa por carrito, stock y pago; la API encola el pedido y un worker lo guarda en PostgreSQL y cobra con Stripe. Lanzamiento en tres fases durante el primer trimestre." } }
+      ],
+      "warnings": [], "usage": { "input": 0, "cacheRead": 0, "cacheWrite": 0, "output": 0 }, "costUsd": 0
+    }
+  ],
+  "transcript": [
+    { "text": "El cliente arma su carrito y, antes de pagar, revisamos si hay stock.", "at": 1797000000000 },
+    { "text": "Si hay stock, paga y le confirmamos el pedido; si no, le avisamos. Lo clave es no cobrar sin stock.", "at": 1797000010000 },
+    { "text": "Por dentro, el navegador llama a la API, que deja el pedido en una cola; un worker lo guarda en PostgreSQL y cobra con Stripe.", "at": 1797000020000 },
+    { "text": "Lo lanzamos en tres fases: beta cerrada en enero, pagos reales en febrero y apertura en marzo. Todavía no sabemos si la beta dura un mes.", "at": 1797000030000 }
+  ],
+  "totals": { "requests": 4, "costUsd": 0, "medianVoiceFirstMs": null }
+}
